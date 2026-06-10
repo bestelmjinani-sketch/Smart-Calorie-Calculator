@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>محاسبه‌گر هوشمند کالری و ماکروها</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; background: #f0f2f5; text-align: center; padding: 50px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: inline-block; width: 350px; }
+        input, select, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background: #007bff; color: white; font-weight: bold; cursor: pointer; border: none; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 20px; font-weight: bold; color: #333; text-align: right; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>📊 محاسبه‌گر کالری روزانه</h2>
+        <input type="number" id="weight" placeholder="وزن به کیلوگرم">
+        <input type="number" id="height" placeholder="قد به سانتی‌متر">
+        <input type="number" id="age" placeholder="سن">
+        <select id="goal">
+            <option value="lose">کاهش وزن (چربی سوزی)</option>
+            <option value="maintain">تثبیت وزن</option>
+            <option value="gain">افزایش وزن (عضله سازی)</option>
+        </select>
+        <button onclick="calculate()">محاسبه حدودی کالری</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function calculate() {
+            let w = parseFloat(document.getElementById('weight').value);
+            let h = parseFloat(document.getElementById('height').value);
+            let a = parseFloat(document.getElementById('age').value);
+            let goal = document.getElementById('goal').value;
+            
+            if(!w || !h || !a) { alert('لطفا همه فیلدها را پر کنید'); return; }
+            
+            // فرمول پایه BMR (Mifflin-St Jeor) برای آقایان
+            let bmr = (10 * w) + (6.25 * h) - (5 * a) + 5;
+            let maintenance = Math.round(bmr * 1.375); // با احتساب فعالیت متوسط
+            
+            let targetCalories = maintenance;
+            if(goal === 'lose') targetCalories = maintenance - 500;
+            if(goal === 'gain') targetCalories = maintenance + 400;
+            
+            // محاسبه ماکروها
+            let protein = Math.round(w * 2); // ۲ گرم به ازای هر کیلوگرم
+            let fat = Math.round((targetCalories * 0.25) / 9);
+            let carbs = Math.round((targetCalories - (protein * 4) - (fat * 9)) / 4);
+            
+            document.getElementById('result').innerHTML = `
+                <p>🎯 کالری هدف روزانه: <strong>${targetCalories} کالری</strong></p>
+                <hr>
+                <p>🍗 پروتئین مورد نیاز: ${protein} گرم</p>
+                <p>🥑 چربی مورد نیاز: ${fat} gram</p>
+                <p>🍚 کربوهیدرات مورد نیاز: ${carbs} گرم</p>
+            `;
+        }
+    </script>
+</body>
+</html>
